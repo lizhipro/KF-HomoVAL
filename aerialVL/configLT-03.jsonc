@@ -1,0 +1,82 @@
+{
+    "name": "AerialVL_LT03_sw",
+    "dir": "./aerialVL/LT03",
+    "image_dir": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/long_trajtr/2023-03-18-14-38-32/",
+    "image_ext": "*.png",
+    "satellite_map_name": "aerialVL",
+    "dlk": {
+        "model_path": "models/conv_02_17_18_1833.pth",
+        "max_itr_dlk": 500
+    },
+    "ihn": {
+        "model": "ihn/results/woodbridge/50000_IHN-woodbridge.pth",
+        "lev0": true,
+        "lev1": false,
+        "iters_lev0": 6,
+        "iters_lev1": 6,
+        "gpuid": [
+            0
+        ],
+        "weight": 0,
+        "mixed_precision": false
+    },
+    "rhwf": {
+        "model": "rhwf/results/ggearth_6/RHWF.pth",
+        "lev0": 1,
+        "lev1": false,
+        "iters_lev0": 10,
+        "iters_lev1": 6,
+        "gpuid": [
+            0
+        ],
+        "weight": 0,
+        "mixed_precision": false
+    },
+    // /*********  @Aerial-VL Large Map  **********
+    "map_loc": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/geo_referenced_map/@large_map@120.42114259488751@36.604504047017464@120.48431398161503@36.573629616877625@.tif",
+    "Map_GPS_1": [
+        120.42114259488751,
+        36.604504047017464
+    ],
+    "Map_GPS_2": [
+        120.48431398161503,
+        36.573629616877625
+    ],
+    "map_width": 5888,
+    "map_height": 3584,
+    "map_resolution": 0.9589,
+    // /*********  @Google_map  **********
+    // "map_loc": "aerialVL/map-longtraj-02.jpg",
+    // "Map_GPS_1": [
+    //     120.42326266057188,
+    //     36.602754295904454
+    // ],
+    // "Map_GPS_2": [
+    //     120.45241788791027,
+    //     36.589310993529
+    // ],
+    // "map_width": 8192,
+    // "map_height": 4690,
+    // "map_resolution": 0.31,
+    "start_idx": 0,
+    // "init_x": 2285.9, // start_idx=0, map=large map
+    // "init_y": 348.9,
+    "init_x": 6295.5, // start_idx=0, map=large map
+    "init_y": 438.1,
+    // "init_scale": 1.5, // img_h = 128, map=large map
+    "init_scale": 4.0, // img_h = 128, map=ggmap
+    // "init_scale": 3.0, // img_h = 64
+    "init_angle": 90,
+    // ***************************************/
+    // # 1. 卫星地图坐标系和RTK坐标系有偏,
+    // # 2. 卫星地图两个角位置不准确,
+    // # 3. Ground truth 和实际位置机载图像不匹配,
+    "fu": 99.58767673255637,
+    "fv": 98.58025551785254,
+    "opt_img_height": 128, // 200,
+    "opt_img_width": 128, // 267,
+    "motion_param_loc": "aerialVL/P_aerialVL_gg_map_tmp.csv",
+    "pose_file": "aerialVL/LT03/Trajectory_orb_TUM_cam0.txt",
+    "enabled_vo_obs": true,
+    "enabled_homo_obs": true
+}

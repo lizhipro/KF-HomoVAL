@@ -1,0 +1,63 @@
+{
+    "name": "AerialVL_Simu_dlk",
+    "dir": "./aerialVL/simu",
+    "satellite_map_name": "aerialVL",
+    "interval": 1,
+    "dlk": {
+        "model_path": "models/conv_02_17_18_1833.pth",
+        "max_itr_dlk": 500
+    },
+    "ihn": {
+        "model": "ihn/results/woodbridge/50000_IHN-woodbridge.pth",
+        "lev0": true,
+        "lev1": false,
+        "iters_lev0": 6,
+        "iters_lev1": 6,
+        "gpuid": [
+            0
+        ],
+        "weight": 0,
+        "mixed_precision": false
+    },
+    "rhwf": {
+        "model": "rhwf/results/ggearth_6/RHWF.pth",
+        "lev0": 1,
+        "lev1": false,
+        "iters_lev0": 10,
+        "iters_lev1": 6,
+        "gpuid": [
+            0
+        ],
+        "weight": 0,
+        "mixed_precision": false
+    },
+    /*********  @Google_map  **********/
+    "map_loc": "aerialVL/map-longtraj-02.jpg",
+    "Map_GPS_1": [
+        120.42326266057188,
+        36.602754295904454
+    ],
+    "Map_GPS_2": [
+        120.45241788791027,
+        36.589310993529
+    ],
+    "map_width": 8192,
+    "map_height": 4690,
+    "map_resolution": 0.31,
+    /*********  @Init_state  **********/
+    "init_x": 4418, // iter=490
+    "init_y": 1597, // iter=490
+    "init_z": -120,
+    "init_angle": 89,
+    "start_idx": 0,
+    "N": 500, // 模拟无人机飞行的位姿点数 
+    // ***************************************/
+    // # 1. 卫星地图坐标系和RTK坐标系有偏,
+    // # 2. 卫星地图两个角位置不准确,
+    // # 3. Ground truth 和实际位置机载图像不匹配,
+    "opt_img_height": 128, // 200,
+    "opt_img_width": 128, // 267,
+    "fu": 90,
+    "fv": 90,
+    "test": "sliding_window"
+}

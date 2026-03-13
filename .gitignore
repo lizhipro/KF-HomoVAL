@@ -1,0 +1,19 @@
+.vscode
+__pycache__
+Gravel-Pit
+Village
+models/
+aerialVL/**/*.png
+aerialVL/**/*.svg
+aerialVL/**/*.pdf
+aerialVL/**/*.jpg
+aerialVL/**/*.np*
+aerialVL/**/*.csv
+aerialVL/**/*.txt
+aerialVL/*.mat
+rhwf/**
+ihn/**/*.pth
+ihn/results
+sat_data/*
+# aerialVL/AerialVL_01-s490~e1169-err.png
+# aerialVL/result-AerialVL_01.npz
