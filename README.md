@@ -30,17 +30,17 @@ python3 main_kf_inv.py
 
 ## Absolute Visual Localization Pipline
 
-![image-20260311175736060](fig/pipline.png)
+<img src="fig/pipline.png" alt="示意图" width="540">
 
 ## Acknowledgements
 
 - Datesets
-  - [Google Earth][https://github.com/placeforyiming/CVPR21-Deep-Lucas-Kanade-Homography]
-  - [AerialVL][https://github.com/hmf21/AerialVL.]
+  - [Google Earth](https://github.com/placeforyiming/CVPR21-Deep-Lucas-Kanade-Homography)
+  - [AerialVL](https://github.com/hmf21/AerialVL)
 - Open-source projects
-  - [ICRA 2019][https://github.com/hmgoforth/gps-denied-uav-localization]
-  - [IHN][https://github.com/imdumpl78/IHN]
-  - [UAVLocation][https://github.com/hmf21/UAVLocalization]
+  - [ICRA 2019](https://github.com/hmgoforth/gps-denied-uav-localization)
+  - [IHN](https://github.com/imdumpl78/IHN)
+  - [UAVLocation](https://github.com/hmf21/UAVLocalization)
 
 
 
