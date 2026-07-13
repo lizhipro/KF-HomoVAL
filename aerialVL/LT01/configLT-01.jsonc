@@ -2,7 +2,6 @@
     "name": "AerialVL_LT01_vo",
     "dir": "./aerialVL/LT01",
     "image_dir": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/long_trajtr/2023-03-18-12-18-25/",
-    "image_dir_repeat": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/long_trajtr/2023-03-18-12-47-05/",
     "image_ext": "*.png",
     "mode": "ihn",
     "dlk": {
@@ -11,7 +10,6 @@
     },
     "ihn": {
         "model": "ihn/results/woodbridge/50000_IHN-woodbridge.pth",
-        // "model": "ihn/results/woodbridge/IHN-woodbridge.pth",
         "lev0": true,
         "lev1": false,
         "iters_lev0": 6,

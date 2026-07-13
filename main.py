@@ -449,7 +449,6 @@ def uavloc_kf_inv_vo(data_config, opt_img_h, opt_img_w, enabled_plot=True):
         poses_gt = np.append(poses_gt, [pose_gt], axis=0)
         states = np.append(
             states, [[*kf_homo.state.reshape(-1), *pose_gt]], axis=0)
-        # residuals = np.append(residuals, [residual_corners], axis=0)
 
         print("Estimated location: (%.3f, %.3f)" %
               (pose_homo[0], pose_homo[1]))
