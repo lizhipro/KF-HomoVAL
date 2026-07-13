@@ -1,0 +1,53 @@
+{
+    "name": "AerialVL_LT01_vo",
+    "dir": "./aerialVL/LT01",
+    "image_dir": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/long_trajtr/2023-03-18-12-18-25/",
+    "image_dir_repeat": "/mnt/d/Pride/低空经济/视觉定位/数据集/aerialVL/VAL/long_trajtr/2023-03-18-12-47-05/",
+    "image_ext": "*.png",
+    "mode": "ihn",
+    "dlk": {
+        "model_path": "models/conv_02_17_18_1833.pth",
+        "max_itr_dlk": 500
+    },
+    "ihn": {
+        "model": "ihn/results/woodbridge/50000_IHN-woodbridge.pth",
+        // "model": "ihn/results/woodbridge/IHN-woodbridge.pth",
+        "lev0": true,
+        "lev1": false,
+        "iters_lev0": 6,
+        "iters_lev1": 6,
+        "gpuid": [
+            0
+        ],
+        "weight": 0,
+        "mixed_precision": false
+    },
+    // /*********  Google_map  **********
+    "map_loc": "aerialVL/map-longtraj-02.jpg",
+    "Map_GPS_1": [
+        120.42326266057188,
+        36.602754295904454
+    ],
+    "Map_GPS_2": [
+        120.45241788791027,
+        36.589310993529
+    ],
+    "map_width": 8192,
+    "map_height": 4690,
+    "map_resolution": 0.31,
+    "start_idx": 0,
+    "init_x": 6451, // iter=0
+    "init_y": 350, // iter=0
+    "init_z": 150, // 0.20681, // img_h=100 google map
+    "init_angle": 90,
+    // ***************************************/
+    "img_height": 1536, // 200,
+    "img_width": 2048, // 267,
+    "fu": 1195.0521207906766,
+    "fv": 1182.9630662142304,
+    "cu": 1002.6733832886946,
+    "cv": 750.2384365311531,
+    "pose_file": "aerialVL/LT01/Trajectory_orb_TUM_cam0.txt",
+    "enabled_vo_obs": true,
+    "enabled_homo_obs": true
+}

@@ -3,14 +3,6 @@ __pycache__
 Gravel-Pit
 Village
 models/
-aerialVL/**/*.png
-aerialVL/**/*.svg
-aerialVL/**/*.pdf
-aerialVL/**/*.jpg
-aerialVL/**/*.np*
-aerialVL/**/*.csv
-aerialVL/**/*.txt
-aerialVL/*.mat
 rhwf/**
 ihn/**/*.pth
 ihn/results

@@ -1,5 +1,6 @@
 import numpy as np
 import cv2
+import math
 from scipy.spatial.transform import Rotation as R
 
 
@@ -279,6 +280,53 @@ def test_incre_pose():
     plt.show()
 
     print("--- end ---")
+
+
+def warp_map(map, H_mk, out_size=(128, 128)):
+    # H_mk = motion_utils.p_to_H(p_mk)
+    H = np.linalg.inv(H_mk).astype(np.float32)
+
+    h, w = map.shape[:2]
+    cx, cy = w // 2, h // 2
+
+    # 平移到原点
+    T_toOrigin = np.array([[1, 0, -cx],
+                           [0, 1, -cy],
+                           [0, 0, 1]], dtype=np.float32)
+    # 输出中心平移到(64, 64)
+    ox, oy = out_size[1] // 2, out_size[0] // 2
+    T_toCenter = np.array([[1, 0, ox],
+                           [0, 1, oy],
+                           [0, 0, 1]], dtype=np.float32)
+
+    # 最终H
+    H_new = T_toCenter @ H @ T_toOrigin
+    warped_map = cv2.warpPerspective(map, H_new, (out_size[1], out_size[0]))
+    # warped_map_ten = torch.from_numpy(warped_map.astype(int))
+
+    M_tmpl = np.zeros((1, 3, *out_size))
+    M_tmpl[0] = np.transpose(warped_map, (2, 0, 1)).astype(int)
+
+    return M_tmpl
+
+
+def lag_log_to_pix_pos(M, gps_target, map_up_left, map_bottom_right):
+    # for village dataset
+    if math.isnan(gps_target[0]) or math.isnan(gps_target[1]):
+        return [0, 0]
+    if type(M) == np.ndarray:
+        h, w, c = M.shape
+    else:
+        w, h = M.size()
+    target_lag = gps_target[0]
+    target_log = gps_target[1]
+    map_lag_1 = map_up_left[0]
+    map_lag_2 = map_bottom_right[0]
+    map_log_1 = map_up_left[1]
+    map_log_2 = map_bottom_right[1]
+    target_pix_pos_x = w * ((target_lag - map_lag_1) / (map_lag_2 - map_lag_1))
+    target_pix_pos_y = h * ((target_log - map_log_1) / (map_log_2 - map_log_1))
+    return np.array([abs(target_pix_pos_x), abs(target_pix_pos_y)])
 
 
 if __name__ == "__main__":

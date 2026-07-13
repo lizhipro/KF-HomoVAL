@@ -15,13 +15,18 @@ from utils import motion_utils  # NOQA: E402
 # matplotlib.use('Qt5Agg')
 plt.style.use('default')
 plt.rcParams['font.family'] = 'Arial'
-plt.rcParams['font.size'] = 20
+plt.rcParams['font.size'] = 16
 plt.rcParams['xtick.direction'] = 'in'
 plt.rcParams['ytick.direction'] = 'in'
 plt.rcParams['grid.color'] = 'lightgray'
 plt.rcParams['axes.grid'] = True
+
 custom_colors = ['#000000', '#1f77b4',
                  '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8C564B', '#E377C2', '#BCBD22', '#4DBEEE', '#17BECF']
+
+# custom_colors = ['#1f77b4',
+#                  '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8C564B', '#E377C2', '#BCBD22', '#4DBEEE', '#17BECF']
+
 plt.rcParams['axes.prop_cycle'] = cycler(color=custom_colors)
 
 
@@ -46,25 +51,25 @@ def plot_warp(axs, t, tmpl, tmpl_warp, img, tmpl_update=None):
     axs[0].set_title('M{:d}'.format(t))
     axs[0].imshow(img_utils.plt_axis_match_np(
         tmpl[0, :, :, :]))
-    axs[0].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
-    axs[0].plot(round(tmpl.shape[3]/2),
-                round(tmpl.shape[2]/2), 'ro')
+    # axs[0].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
+    # axs[0].plot(round(tmpl.shape[3]/2),
+    #             round(tmpl.shape[2]/2), 'ro')
     axs[0].axis('off')
 
     axs[1].set_title('M{:d} Warp'.format(t))
 
     axs[1].imshow(img_utils.plt_axis_match_np(tmpl_warp[0, :, :, :]))
     # plt.plot(tmpl_warp.shape[3]/2, tmpl_warp.shape[2]/2, 'ro')
-    axs[1].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
-    axs[1].plot(round(tmpl.shape[3] / 2),
-                round(tmpl.shape[2] / 2), 'ro')
+    # axs[1].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
+    # axs[1].plot(round(tmpl.shape[3] / 2),
+    #             round(tmpl.shape[2] / 2), 'ro')
     axs[1].axis('off')
 
     axs[2].imshow(img_utils.plt_axis_match_np(img))
     # plt.plot(I_org_2x.shape[3]/2, I_org_2x.shape[2]/2, 'ro')
-    axs[2].plot(targ_box[:, 0], targ_box[:, 1], color='#4472C4', linestyle='-')
-    axs[2].plot(round(tmpl.shape[3] / 2),
-                round(tmpl.shape[2] / 2), 'o', color='#4472C4')
+    # axs[2].plot(targ_box[:, 0], targ_box[:, 1], color='#4472C4', linestyle='-')
+    # axs[2].plot(round(tmpl.shape[3] / 2),
+    #             round(tmpl.shape[2] / 2), 'o', color='#4472C4')
     axs[2].set_title('I{:d}'.format(t))
     axs[2].axis('off')
 
@@ -73,9 +78,9 @@ def plot_warp(axs, t, tmpl, tmpl_warp, img, tmpl_update=None):
 
         axs[3].imshow(img_utils.plt_axis_match_np(tmpl_update[0, :, :, :]))
         # plt.plot(tmpl_warp.shape[3]/2, tmpl_warp.shape[2]/2, 'ro')
-        axs[3].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
-        axs[3].plot(round(tmpl_update.shape[3] / 2),
-                    round(tmpl_update.shape[2] / 2), 'ro')
+        # axs[3].plot(targ_box[:, 0], targ_box[:, 1], 'r-')
+        # axs[3].plot(round(tmpl_update.shape[3] / 2),
+        #             round(tmpl_update.shape[2] / 2), 'ro')
         axs[3].axis('off')
 
     plt.tight_layout()
@@ -111,6 +116,20 @@ def plot_euroc_pose(positions, quaternions):
     plt.show()
 
 
+def calc_metrics(err_2d_rms, poses_gt):
+    success_rate = np.sum(
+        err_2d_rms < 25) / len(err_2d_rms)
+    err_2d_valid = err_2d_rms[err_2d_rms < 50]
+    mle = np.nanmean(err_2d_valid)
+    std = np.nanstd(err_2d_valid)
+
+    traj_len = len(err_2d_rms)
+    ctl = motion_utils.calc_distance(
+        poses_gt[:traj_len])
+
+    return traj_len, success_rate, mle, std, ctl
+
+
 def plot_kf_homo_err(axs, positions, data_config):
     # make sure the length of trajs in positions are the same
 
@@ -124,40 +143,39 @@ def plot_kf_homo_err(axs, positions, data_config):
 
     if "positions_homo" in positions:
         curr_poses = positions["positions_homo"]
-        err_2d_homo = (positions_gt-curr_poses) * \
+        err_2d_homo = (positions_gt[:len(curr_poses)]-curr_poses) * \
             data_config["map_resolution"]
         err_2d_homo_rms = np.linalg.norm(err_2d_homo, axis=1)
 
-        traj_len = len(curr_poses)
-        total_dist = motion_utils.calc_distance(
-            positions_gt[:traj_len]) * data_config["map_resolution"]
+        traj_len, success_rate, mle, std, ctl = calc_metrics(
+            err_2d_homo_rms, positions_gt*data_config["map_resolution"])
 
         axs[0].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_homo[:, 0], label="KF-HomoVAL", linewidth=3.0, ms=2.5)
         axs[1].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_homo[:, 1], label="KF-HomoVAL", linewidth=3.0, ms=2.5)
+
         axs[2].plot(np.arange(start_idx, start_idx+traj_len), err_2d_homo_rms, '-',
-                    label="KF-HomoVAL: MLE=%.2fm, CTL=%.2fm" %
-                    (np.mean(err_2d_homo_rms), total_dist),
+                    label="KF-HomoVAL: MLE=%.2f±%.2fm, CTL=%.2fm, Success rate=%.2f" %
+                    (mle, std, ctl, success_rate),
                     linewidth=2.0, ms=2.5)
 
     if "positions_wo_vo" in positions:
         curr_poses = positions["positions_wo_vo"]
-        err_2d_wo_vo = (positions_gt-curr_poses) * \
+        err_2d_wo_vo = (positions_gt[:len(curr_poses)]-curr_poses) * \
             data_config["map_resolution"]
         err_2d_wo_vo_rms = np.linalg.norm(err_2d_wo_vo, axis=1)
 
-        traj_len = len(curr_poses)
-        total_dist = motion_utils.calc_distance(
-            positions_gt[:traj_len]) * data_config["map_resolution"]
+        traj_len, success_rate, mle, std, ctl = calc_metrics(
+            err_2d_wo_vo_rms, positions_gt*data_config["map_resolution"])
 
         axs[0].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_wo_vo[:, 0], label="KF-HomoVAL w/o VO", linewidth=3.0, ms=2.5)
         axs[1].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_wo_vo[:, 1], label="KF-HomoVAL w/o VO", linewidth=3.0, ms=2.5)
         axs[2].plot(np.arange(start_idx, start_idx+traj_len), err_2d_wo_vo_rms, '-',
-                    label="KF-HomoVAL w/o VO: MLE=%.2fm, CTL=%.2fm" %
-                    (np.mean(err_2d_wo_vo_rms), total_dist),
+                    label="KF-HomoVAL w/o VO: MLE=%.2f±%.2fm, CTL=%.2fm" %
+                    (mle, std, ctl),
                     linewidth=2.0, ms=2.5)
 
     if "positions_sim" in positions:
@@ -166,17 +184,16 @@ def plot_kf_homo_err(axs, positions, data_config):
             data_config["map_resolution"]
         err_2d_homo_rms = np.linalg.norm(err_2d_homo, axis=1)
 
-        traj_len = len(curr_poses)
-        total_dist = motion_utils.calc_distance(
-            positions_gt[:traj_len]) * data_config["map_resolution"]
+        traj_len, success_rate, mle, std, ctl = calc_metrics(
+            err_2d_homo_rms, positions_gt*data_config["map_resolution"])
 
         axs[0].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_homo[:, 0], label="KF-SimVAL", linewidth=3.0, ms=2.5)
         axs[1].plot(np.arange(start_idx, start_idx+traj_len),
                     err_2d_homo[:, 1], label="KF-SimVAL", linewidth=3.0, ms=2.5)
         axs[2].plot(np.arange(start_idx, start_idx+traj_len), err_2d_homo_rms, '-',
-                    label="KF-SimVAL: MLE=%.2fm, CTL=%.2fm" %
-                    (np.mean(err_2d_homo_rms), total_dist),
+                    label="KF-SimVAL: MLE=%.2f±%.2fm, CTL=%.2fm" %
+                    (mle, std, ctl),
                     linewidth=2.0, ms=2.5)
 
     if "positions_dlk" in positions:
@@ -185,26 +202,42 @@ def plot_kf_homo_err(axs, positions, data_config):
                       curr_poses)*data_config["map_resolution"]
         err_2d_dlk_rms = np.linalg.norm(err_2d_dlk, axis=1)
 
-        traj_len = len(curr_poses)
-        total_dist = motion_utils.calc_distance(
-            positions_gt[:traj_len]) * data_config["map_resolution"]
+        traj_len, success_rate, mle, std, ctl = calc_metrics(
+            err_2d_dlk_rms, positions_gt*data_config["map_resolution"])
 
         axs[0].plot(np.arange(start_idx, start_idx+traj_len), err_2d_dlk[:, 0],
                     label="Deep-LK", linewidth=3.0, ms=2.5)
         axs[1].plot(np.arange(start_idx, start_idx+traj_len), err_2d_dlk[:, 1],
                     label="Deep-LK", linewidth=3.0, ms=2.5)
         axs[2].plot(np.arange(start_idx, start_idx+traj_len), err_2d_dlk_rms, '-',
-                    label="Deep-LK: MLE=%.2fm, CTL=%.2fm" %
-                    (np.mean(err_2d_dlk_rms), total_dist),
+                    label="Deep-LK: MLE=%.2f±%.2fm, CTL=%.2fm, Success rate=%.2f" %
+                    (mle, std, ctl, success_rate),
+                    linewidth=2.0, ms=2.5)
+
+    if "positions_sp" in positions:
+        curr_poses = positions["positions_sp"][:, :]
+        err_2d_sp = (positions_gt[:len(curr_poses), :] -
+                     curr_poses)*data_config["map_resolution"]
+        err_2d_sp_rms = np.linalg.norm(err_2d_sp, axis=1)
+        traj_len, success_rate, mle, std, ctl = calc_metrics(
+            err_2d_sp_rms, positions_gt*data_config["map_resolution"])
+
+        axs[0].plot(np.arange(start_idx, start_idx+traj_len), err_2d_sp[:, 0],
+                    label="SuperPoint", linewidth=3.0, ms=2.5)
+        axs[1].plot(np.arange(start_idx, start_idx+traj_len), err_2d_sp[:, 1],
+                    label="SuperPoint", linewidth=3.0, ms=2.5)
+        axs[2].plot(np.arange(start_idx, start_idx+traj_len), err_2d_sp_rms, '-',
+                    label="SuperPoint: MLE=%.2f±%.2fm, CTL=%.2fm, Success rate=%.2f" %
+                    (mle, std, ctl, success_rate),
                     linewidth=2.0, ms=2.5)
 
     axs[0].set_ylim([-50, 50])
     axs[1].set_ylim([-50, 50])
     axs[2].set_ylim([0.0, 50])
-    axs[0].set_ylabel("X-axis Error/m")
-    axs[1].set_ylabel("Y-axis Error/m")
-    axs[2].set_ylabel("2D Localization Error/m")
-    axs[1].set_xlabel('Frame')
+    axs[0].set_ylabel("X-axis Error [m]")
+    axs[1].set_ylabel("Y-axis Error [m]")
+    axs[2].set_ylabel("2D Localization Error [m]")
+    axs[2].set_xlabel('Frame')
 
     # axs[0].legend(fontsize=14)
     # axs[1].legend(fontsize=14)
@@ -225,6 +258,11 @@ def plot_kf_homo_traj(ax, positions, data_config, map=False):
             data_config["map_resolution"]
         ax.plot(positions_homo[:, 0],
                 positions_homo[:, 1], markevery=10, label="KF-HomoVAL", linewidth=3.5)
+    if "positions_wo_vo" in positions:
+        positions_wo_vo = positions["positions_wo_vo"] * \
+            data_config["map_resolution"]
+        ax.plot(positions_wo_vo[:, 0],
+                positions_wo_vo[:, 1], markevery=10, label="KF-HomoVAL (w/o VO)", linewidth=3.5)
 
     if "positions_sim" in positions:
         positions_homo = positions["positions_sim"] * \
@@ -236,18 +274,23 @@ def plot_kf_homo_traj(ax, positions, data_config, map=False):
             data_config["map_resolution"]
         ax.plot(positions_homo[:, 0],
                 positions_homo[:, 1], markevery=10, label="Deep-LK", linewidth=3.5)
+    if "positions_sp" in positions:
+        positions_sp = positions["positions_sp"] * \
+            data_config["map_resolution"]
+        ax.plot(positions_sp[:, 0],
+                positions_sp[:, 1], markevery=10, label="SuperPoint", linewidth=3.5)
 
     ax.scatter(positions_gt[0, 0], positions_gt[0, 1],
                s=100, c='green', marker='^', label="Start", zorder=100)
     ax.scatter(positions_gt[-1, 0], positions_gt[-1, 1],
                s=100, c='red', marker='^', label="End", zorder=100)
     ax.legend()
-    ax.set_xlabel("x/m")
-    ax.set_ylabel("y/m")
+    ax.set_xlabel("x [m]")
+    ax.set_ylabel("y [m]")
     ax.grid(False)
     plt.tight_layout()
 
-    M = img_utils.load_M(data_config["map_loc"])
+    M = img_utils.load_map(data_config["map_loc"])
     map_h, map_w, _ = M.shape
     h = int(map_h*data_config["map_resolution"])
     w = int(map_w*data_config["map_resolution"])
@@ -261,6 +304,7 @@ def plot_kf_homo_traj(ax, positions, data_config, map=False):
         white_layer = np.ones((100, 100, 4))  # RGBA
         white_layer[..., :3] = 1.0        # RGB 全白
         white_layer[..., 3] = 0.45       # A 通道透明度
+        ax.axis('off')
 
         ax.imshow(white_layer, extent=[0, w, h, 0])  # 叠加白色透明前景
 
@@ -275,7 +319,7 @@ def plot_kf_homo_simu():
     dlk_res_file = "aerialVL/simu/for paper/result-AerialVL_Simu_dlk-s0~e499-err.npz"
     res_dlk = np.load(dlk_res_file)
 
-    f_dataset = open("aerialVL/configLT-01.jsonc")
+    f_dataset = open("aerialVL/LT01/configLT-01.jsonc")
     # f_dataset = open("Village/config.jsonc")
 
     data_config = json5.load(f_dataset)
@@ -348,178 +392,160 @@ def plot_kf_homo_simu():
 
     axs[1].set_ylim([-25.0, 25.0])
     axs[2].set_ylim([-25.0, 25.0])
-    axs[1].set_ylabel("X-axis Error/m")
-    axs[2].set_ylabel("Y-axis Error/m")
+    axs[1].set_ylabel("X-axis Error [m]")
+    axs[2].set_ylabel("Y-axis Error [m]")
     axs[2].set_xlabel('Frame')
     # axs[0].set_xlabel('Frame')
     axs[1].legend(loc="lower right")
     axs[2].legend(loc="upper right")
     plt.tight_layout()
 
-    fig, axs = plt.subplots(1, 4, figsize=(17, 6), sharex=True)
+    fig, axs = plt.subplots(2, 2, figsize=(10, 6))
+    axs = [axs[0, 0], axs[0, 1], axs[1, 0], axs[1, 1]]
     axs[0].plot(df_res[['phi', 'phi-est']], '-', linewidth=2.5)
-    axs[0].legend(['Ground Truth', 'KF-HomoVAL'], fontsize=16)
-    axs[0].set_ylabel('Roll/rad')
+    axs[0].legend(['Ground Truth', 'KF-HomoVAL'],
+                  loc="lower right", fontsize=14)
+    axs[0].set_ylabel('Roll [rad]')
+    axs[0].set_xlabel('Frame')
     axs[0].set_ylim([-0.25, 0.25])
 
     axs[1].plot(df_res[['theta', 'theta-est']], '-', linewidth=2.5)
-    axs[1].legend(['Ground Truth', 'KF-HomoVAL'], fontsize=16)
-    axs[1].set_ylabel('Pitch/rad')
+    axs[1].legend(['Ground Truth', 'KF-HomoVAL'],
+                  loc="lower right", fontsize=14)
+    axs[1].set_ylabel('Pitch [rad]')
+    axs[1].set_xlabel('Frame')
     axs[1].set_ylim([-0.25, 0.25])
 
     axs[2].plot([])
     axs[2].plot(err_2d_p[:, 0], '-', label="KF-HomoVAL", linewidth=2.5)
     axs[2].plot(err_2d_sim[:, 0], '-', label="KF-SimVAL", linewidth=2.5)
-    axs[2].legend(loc="lower right", fontsize=16)
+    axs[2].legend(loc="upper right", fontsize=14)
     axs[2].set_ylim([-25.0, 25.0])
-    axs[2].set_ylabel("X-axis Error/m")
+    axs[2].set_ylabel("X-axis Error [m]")
+    axs[2].set_xlabel('Frame')
 
     axs[3].plot([])
     axs[3].plot(err_2d_p[:, 1], '-', label="KF-HomoVAL", linewidth=2.5)
     axs[3].plot(err_2d_sim[:, 1], '-', label="KF-SimVAL", linewidth=2.5)
-    axs[3].legend(loc="lower right", fontsize=16)
+    axs[3].legend(loc="upper right", fontsize=14)
     axs[3].set_ylim([-25.0, 25.0])
-    axs[3].set_ylabel("Y-axis Error/m")
+    axs[3].set_ylabel("Y-axis Error [m]")
+    axs[3].set_xlabel('Frame')
 
+    for ax_ in axs:
+        ax_.tick_params(axis='both', which='major', labelsize=14,
+                        direction='in', top=True, right=True)
+        ax_.grid(which='major', linestyle='-', linewidth=0.6, color='#cccccc')
     plt.tight_layout()
 
     plt.show()
 
 
-if __name__ == "__main_aeri__":
+def plot_matches(ax, image1, image2, keypoints1, keypoints2, matches,
+                 keypoints_color='r', matches_color=None, plot_matche_points=True, matchline=True, matchlinewidth=0.5,
+                 alignment='horizontal'):
+    """Plot matched features.
 
-    kfinv_res_file = "aerialVL/LT01/2025-12-05-22-16-00/result-AerialVL_LT01_vo-s0~e1169-err.npz"
-    res = np.load(kfinv_res_file)
-    # kfinv_res_file_wo_vo = "aerialVL/LT01/result-AerialVL_LT01-s0~e1169-err.npz"
-    # res_wo_vo = np.load(kfinv_res_file_wo_vo)
-    dlk_res_file = "aerialVL/LT01/result-AerialVL_LT01_sw-s0~e792-err.npz"
-    res_dlk = np.load(dlk_res_file)
-    config_file = "aerialVL/configLT-01.jsonc"
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Matches and image are drawn in this ax.
+    image1 : (N, M [, 3]) array
+        First grayscale or color image.
+    image2 : (N, M [, 3]) array
+        Second grayscale or color image.
+    keypoints1 : (K1, 2) array
+        First keypoint coordinates as ``(row, col)``.
+    keypoints2 : (K2, 2) array
+        Second keypoint coordinates as ``(row, col)``.
+    matches : (Q, 2) array
+        Indices of corresponding matches in first and second set of
+        descriptors, where ``matches[:, 0]`` denote the indices in the first
+        and ``matches[:, 1]`` the indices in the second set of descriptors.
+    keypoints_color : matplotlib color, optional
+        Color for keypoint locations.
+    matches_color : matplotlib color, optional
+        Color for lines which connect keypoint matches. By default the
+        color is chosen randomly.
+    only_matches : bool, optional
+        Whether to only plot matches and not plot the keypoint locations.
+    alignment : {'horizontal', 'vertical'}, optional
+        Whether to show images side by side, ``'horizontal'``, or one above
+        the other, ``'vertical'``.
 
-    # kfinv_res_file = "aerialVL/ST02/2025-11-26-16-52-01/AerialVL_ST02_vo-s0~e500-err.npz"
-    # res = np.load(kfinv_res_file)
-    # dlk_res_file = "aerialVL/ST02/result-AerialVL_ST02_sw-s0~e380-err.npz"
-    # res_dlk = np.load(dlk_res_file)
-    # config_file = "aerialVL/configST-02.jsonc"
+    """
 
-    # kfinv_res_file = "aerialVL/ST03/2025-11-26-17-06-08/AerialVL_ST03_vo-s0~e897-err.npz"
-    # res = np.load(kfinv_res_file)
-    # dlk_res_file = "aerialVL/ST03/2025-12-07-23-34-50/AerialVL_ST03_sw-s0~e721-err.npz"
-    # res_dlk = np.load(dlk_res_file)
-    # config_file = "aerialVL/configST-03.jsonc"
+    # image1 = img_as_float(image1)
+    # image2 = img_as_float(image2)
 
-    f_dataset = open(config_file)
-    data_config = json5.load(f_dataset)
+    new_shape1 = list(image1.shape)
+    new_shape2 = list(image2.shape)
 
-    poses = {
-        "positions_gt": res["positions_gt"],
-        'positions_homo': res["positions_opt_p"],
-        # "positions_wo_vo": res_wo_vo["positions_opt_p"],
-        'positions_sim':  res["positions_opt"],
-        'positions_dlk': res_dlk["positions_opt"]
-    }
+    if image1.shape[0] < image2.shape[0]:
+        new_shape1[0] = image2.shape[0]
+    elif image1.shape[0] > image2.shape[0]:
+        new_shape2[0] = image1.shape[0]
 
-    fig, ax = plt.subplots(figsize=(8, 7))
-    plot_kf_homo_traj(ax, positions=poses, data_config=data_config, map=False)
+    if image1.shape[1] < image2.shape[1]:
+        new_shape1[1] = image2.shape[1]
+    elif image1.shape[1] > image2.shape[1]:
+        new_shape2[1] = image1.shape[1]
 
-    fig, axs = plt.subplots(2, 1, figsize=(5, 3), sharex=True)
-    fig, ax_ = plt.subplots(figsize=(9, 7))
-    plot_kf_homo_err([*axs, ax_], positions=poses, data_config=data_config)
+    if new_shape1 != image1.shape:
+        # new_image1 = np.zeros(new_shape1, dtype=image1.dtype)
+        new_image1 = np.full(new_shape1, 255)
+        new_image1[:image1.shape[0], :image1.shape[1]] = image1
+        image1 = new_image1
 
-    plt.show()
+    if new_shape2 != image2.shape:
+        # new_image2 = np.zeros(new_shape2, dtype=image2.dtype)
+        new_image2 = np.full(new_shape2, 255)
+        new_image2[:image2.shape[0], :image2.shape[1]] = image2
+        image2 = new_image2
 
-    plt.subplots_adjust(
-        top=0.971,
-        bottom=0.095,
-        left=0.133,
-        right=0.962,
-        hspace=0.2,
-        wspace=0.2
-    )
+    offset = np.array(image1.shape)
+    if alignment == 'horizontal':
+        if image2.ndim == 3:
+            blank = np.full((new_shape2[0], 10, 3), 255)
+        if image1.ndim == 2 or image2.ndim == 2:
+            blank = np.full((new_shape2[0], 10), 255)
+        image = np.concatenate([image1, blank, image2], axis=1)
+        offset[0] = 0
+        offset[1] += 10
+    elif alignment == 'vertical':
+        if image2.ndim == 3:
+            blank = np.full(10, (new_shape2[1], 3), 255)
+        if image1.ndim == 2:
+            blank = np.full(10, (new_shape2[1]), 255)
+        image = np.concatenate([image1, blank, image2], axis=0)
+        offset[1] = 0
+        offset[0] += 10
+    else:
+        mesg = ("plot_matches accepts either 'horizontal' or 'vertical' for "
+                "alignment, but '{}' was given. See "
+                "https://scikit-image.org/docs/dev/api/skimage.feature.html#skimage.feature.plot_matches "  # noqa
+                "for details.").format(alignment)
+        raise ValueError(mesg)
 
-    # plot_kf_homo_simu()
+    if plot_matche_points:
+        ax.scatter(keypoints1[:, 0], keypoints1[:, 1],
+                   facecolors='none', edgecolors=keypoints_color, marker='.')
+        ax.scatter(keypoints2[:, 0] + offset[1], keypoints2[:, 1] + offset[0],
+                   facecolors='none', edgecolors=keypoints_color, marker='.')
 
-if __name__ == "__main_abl__":
-    # ra-l审稿意见，增加vo的消融试验
-    kfinv_res_file = "aerialVL/ST01/result-AerialVL_ST01-s0~e381-err.npz"
-    res = np.load(kfinv_res_file)
+    ax.imshow(image, interpolation='nearest', cmap='gray')
+    ax.axis((0, image1.shape[1] + offset[1], image1.shape[0] + offset[0], 0))
 
-    config_file = "aerialVL/configST-01.jsonc"
-    f_dataset = open(config_file)
-    data_config = json5.load(f_dataset)
+    if matchline == True:
+        for i in range(matches.shape[0]):
+            idx1 = matches[i, 0]
+            idx2 = matches[i, 1]
 
-    poses = {
-        "positions_gt": res["positions_gt"][:239],
-        'positions_homo': res["positions_opt_p"][:239],
-        # "positions_wo_vo": res_wo_vo["positions_opt_p"],
-        'positions_sim':  res["positions_opt"][:239],
-        # 'positions_dlk': res_dlk["positions_opt"]
-    }
+            if matches_color is None:
+                color = np.random.rand(3)
+            else:
+                color = matches_color
 
-    fig, ax = plt.subplots(figsize=(8, 7))
-    plot_kf_homo_traj(ax, positions=poses, data_config=data_config, map=False)
-
-    fig, axs = plt.subplots(2, 1, figsize=(5, 3), sharex=True)
-    fig, ax_ = plt.subplots(figsize=(9, 7))
-    plot_kf_homo_err([*axs, ax_], positions=poses, data_config=data_config)
-
-    plt.show()
-
-
-if __name__ == "__main__":
-    # plot sensi study
-    df_alpha = pd.read_csv(
-        "aerialVL/LT01/2026-03-05-11-06-04/AerialVL_LT01_vo-s51~e507-err.csv")
-    df_alpha4 = pd.read_csv(
-        "aerialVL/LT01/2026-03-05-14-23-22/AerialVL_LT01_vo-s51~e1169-err.csv")
-    df_alpha12 = pd.read_csv(
-        "aerialVL/LT01/2026-03-05-13-40-12/AerialVL_LT01_vo-s51~e1129-err.csv")
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.plot([])
-    ax.plot(df_alpha['f'][:450]*100, '-', label="alpha=1.0", linewidth=2.5)
-    ax.plot(df_alpha4['f'][:450]*100, '-', label="alpha=0.5", linewidth=2.5)
-    ax.plot(df_alpha12['f'][:450]*100, '-', label="alpha=1.5", linewidth=2.5)
-    ax.set_xlabel("Frame")
-    ax.set_ylabel("Scale estimation")
-    ax.legend(loc="upper right", fontsize=16)
-    plt.tight_layout()
-
-    res = np.load(
-        "aerialVL/LT01/2026-03-05-11-06-04/AerialVL_LT01_vo-s51~e507-err.npz")
-    res4 = np.load(
-        "aerialVL/LT01/2026-03-05-14-23-22/AerialVL_LT01_vo-s51~e1169-err.npz")
-    res12 = np.load(
-        "aerialVL/LT01/2026-03-05-13-40-12/AerialVL_LT01_vo-s51~e1129-err.npz")
-
-    poses = {
-        "positions_gt": res["positions_gt"][:450],
-        'positions_homo': res["positions_opt_p"][:450],
-        # "positions_wo_vo": res_wo_vo["positions_opt_p"],
-        'positions_sim':  res4["positions_opt_p"][:450],
-        'positions_dlk': res12["positions_opt_p"][:450]
-    }
-
-    config_file = "aerialVL/configLT-01.jsonc"
-    f_dataset = open(config_file)
-    data_config = json5.load(f_dataset)
-
-    fig, axs = plt.subplots(2, 1, figsize=(5, 3), sharex=True)
-    fig, ax_ = plt.subplots(figsize=(7, 4))
-    plot_kf_homo_err([*axs, ax_], positions=poses, data_config=data_config)
-    ax_.legend(["_nolegend_", "alpha=1.0", "alpha=0.5",
-               "alpha=1.5"], loc="upper right", fontsize=16)
-    ax_.set_xlabel("Frame")
-
-    plt.show()
-
-
-if __name__ == "__main_simu__":
-    # data = np.loadtxt(
-    #     "aerialVL/ST01/Trajectory_orb_TUM_cam0.txt")
-    # positions = data[:, 1:4]
-    # quaternions = data[:, 4:8]  # qx, qy, qz, qw
-    # plot_euroc_pose(positions, quaternions)
-
-    plot_kf_homo_simu()
-
-    print("--- end ---")
+            ax.plot((keypoints1[idx1, 0], keypoints2[idx2, 0] + offset[1]),
+                    (keypoints1[idx1, 1], keypoints2[idx2, 1] + offset[0]),
+                    '-', color=color, linewidth=matchlinewidth, marker='+', markersize=4)

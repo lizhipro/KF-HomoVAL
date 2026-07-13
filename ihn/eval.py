@@ -10,8 +10,8 @@ from utils.motion_utils import H_to_p
 def ihn_evaluate(axs, model: IHN, img1, img2, args):
     img1 = img1.to(model.device)
     img2 = img2.to(model.device)
-    four_pred = model(img1, img2, iters_lev0=args.iters_lev0,
-                      iters_lev1=args.iters_lev1, test_mode=True)
+    four_pred = model(img1, img2, iters_lev0=args['iters_lev0'],
+                      iters_lev1=args['iters_lev1'], test_mode=True)
     deltaD_est = four_pred[0].cpu().detach().numpy()
     deltaD_est = np.array([
         deltaD_est[:, 0, 0],
