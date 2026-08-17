@@ -1,14 +1,15 @@
 # Robust 6-DoF Absolute Visual Localization for UAVs via Deep Homography Estimation
 
-> **The software and documentation will be completed after the paper is accepted.**
+> **The software and documentation have been completely uploaded.**
 
 ## Introduction
 
 Accurate absolute localization is essential to Unmanned Aerial Vehicles (UAVs) operating in low-altitude environments. Global Navigation Satellite System (GNSS) signals are weak and susceptible to interference, making them unreliable in the case of absolute positioning. Absolute Visual Localization (AVL), which matches onboard images with geo-referenced satellite maps, provides a viable alternative in GNSS-denied scenarios.  However, many existing approaches rely on an assumption of similarity transformation between images to be aligned, which is often violated by non-zero horizontal angles in practice,  leading to localization bias and fragility to appearance variations. This paper proposes a visual alignment localization method that estimates the full homography between UAV and satellite images and fuses it with incremental motion observations. By jointly estimating orientation and position, the proposed method substantially reduces localization bias and improves robustness. Experimental results on real-world datasets demonstrate that our method achieves an average localization error reduction of approximately 60% for UAV flight sequences with non-zero horizontal attitude angles.
 
 ## Absolute Visual Localization Pipline
-
+<p align="center">
 <img src="fig/pipline.png" alt="示意图" width="540">
+</p>
 
 
 ## Get-Started
@@ -49,8 +50,11 @@ python3 main.py
 
 ### 5. Results
 Localization results for the LT01 sequence in the AerialVL dataset.
+Related Video: [KF-HomoVAL](https://www.bilibili.com/video/BV1KXb96BEHX).
 <p align="center">
-  <img src="aerialVL/LT01/ihn-2026-06-05-12-37-06/AerialVL_LT01_vo-s0~e1169-trajm.svg" width="700">
+  <a href="https://www.bilibili.com/video/BV1KXb96BEHX">
+  <img src="aerialVL/LT01/ihn-2026-06-05-12-37-06/AerialVL_LT01_vo-s0~e1169-trajm.svg" width="700" href="https://www.bilibili.com/video/BV1KXb96BEHX">
+  </a>
   <img src="aerialVL/LT01/ihn-2026-06-05-12-37-06/AerialVL_LT01_vo-s0~e1169-err.svg" width="700">
 </p>
 
@@ -69,12 +73,15 @@ Localization results for the LT01 sequence in the AerialVL dataset.
 If you think our work useful for your research, please cite:
 
 ```
-@misc{li_kf_homo_2022,
-  title     = {Robust 6-DoF Absolute Visual Localization for UAVs via Deep Homography Estimation},
-  language  = {en},
-  publisher = {tgrs},
-  author    = {Li, Ban and Geng, Jianghui and Zhang, Hongping and Wang, Feng},
-  year      = {2026},
+@ARTICLE{11628014,
+  author={Li, Ban and Geng, Jianghui and Zhang, Hongping and Wang, Feng},
+  journal={IEEE Transactions on Geoscience and Remote Sensing}, 
+  title={Robust 6-DoF Absolute Visual Localization for UAVs via Deep Homography Estimation}, 
+  year={2026},
+  volume={64},
+  number={},
+  pages={5634413-5634413},
+  doi={10.1109/TGRS.2026.3718093}
 }
 ```
 
